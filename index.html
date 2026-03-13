@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Flow | Simple & Clean</title>
+    <style>
+        :root { --accent: #7c3aed; --bg: #f8fafc; --text: #1e293b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; justify-content: center; padding-top: 50px; }
+        
+        .app-container { width: 90%; max-width: 400px; background: white; padding: 30px; border-radius: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        h1 { font-size: 1.5rem; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .input-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--accent); }
+        
+        button#add-btn { background: var(--accent); color: white; border: none; padding: 12px 18px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+
+        .task-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f1f5f9; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .task-text { cursor: pointer; flex: 1; }
+        .completed { text-decoration: line-through; color: #94a3b8; }
+        .delete-icon { color: #ef4444; cursor: pointer; margin-left: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>Task Flow <span id="count" style="font-size: 0.9rem; color: var(--accent);">0 Left</span></h1>
+    
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Add a new goal...">
+        <button id="add-btn" onclick="addTask()">+</button>
+    </div>
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+
+    function render() {
+        const list = document.getElementById('taskList');
+        const count = document.getElementById('count');
+        list.innerHTML = '';
+        
+        tasks.forEach((task, index) => {
+            const div = document.createElement('div');
+            div.className = 'task-item';
+            div.innerHTML = `
+                <span class="task-text ${task.done ? 'completed' : ''}" onclick="toggle(${index})">${task.text}</span>
+                <span class="delete-icon" onclick="remove(${index})">×</span>
+            `;
+            list.appendChild(div);
+        });
+
+        count.innerText = `${tasks.filter(t => !t.done).length} Left`;
+        localStorage.setItem('myTasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        if (!input.value) return;
+        tasks.push({ text: input.value, done: false });
+        input.value = '';
+        render();
+    }
+
+    function toggle(index) {
+        tasks[index].done = !tasks[index].done;
+        render();
+    }
+
+    function remove(index) {
+        tasks.splice(index, 1);
+        render();
+    }
+
+    render();
+</script>
+</body>
+</html>
